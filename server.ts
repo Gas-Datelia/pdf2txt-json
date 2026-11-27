@@ -11,6 +11,13 @@ import os from "os";
 dotenv.config({ path: ".env.local" });
 dotenv.config();
 
+// WEBHOOK_URL es obligatoria: sin ella el servidor no arranca (no hay URL por defecto).
+const WEBHOOK_URL = process.env.WEBHOOK_URL;
+if (!WEBHOOK_URL) {
+  console.error("Falta la variable WEBHOOK_URL (URL del webhook de pedidos). Definila en .env.local.");
+  process.exit(1);
+}
+
 const genAI = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY || "",
   httpOptions: { timeout: 300_000 }
@@ -463,7 +470,7 @@ async function startServer() {
       const payload = buildWebhookPayloadForSucursal(mergedResult, suc, url, telegram_user_id, telegram_message_id);
       
       try {
-        const webhookUrl = process.env.WEBHOOK_URL || "https://dzzizjwrrncifohammdu.supabase.co/functions/v1/pedidos-webhook";
+        const webhookUrl = WEBHOOK_URL;
         const anonKey = process.env.SUPABASE_ANON_KEY || "";
         const webhookSecret = process.env.MAKE_WEBHOOK_SECRET || "";
 
